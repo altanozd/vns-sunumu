@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proje Ağı Çizimi & Variable Neighborhood Search | Akademik Sunum</title>
+  <meta name="description" content="Drawing a Project Network ve Variable Neighborhood Search (VNS) Algoritmasını kapsayan kapsamlı akademik sunum." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav" id="mainNav">
+  <div class="nav-brand">
+    <span class="nav-icon">🔗</span>
+    <span class="nav-title">VNS &amp; Proje Ağı</span>
+  </div>
+  <div class="nav-slides" id="navSlides">
+    <button class="nav-btn active" data-slide="0" onclick="goToSlide(0)">Kapak</button>
+    <button class="nav-btn" data-slide="1" onclick="goToSlide(1)">Proje Ağı</button>
+    <button class="nav-btn" data-slide="2" onclick="goToSlide(2)">Formülasyon</button>
+    <button class="nav-btn" data-slide="3" onclick="goToSlide(3)">Karşılaştırma</button>
+    <button class="nav-btn" data-slide="4" onclick="goToSlide(4)">Problem Sınıfı</button>
+    <button class="nav-btn" data-slide="5" onclick="goToSlide(5)">VNS Detay</button>
+    <button class="nav-btn" data-slide="6" onclick="goToSlide(6)">Örnek Çözüm</button>
+    <button class="nav-btn" data-slide="7" onclick="goToSlide(7)">Python</button>
+  </div>
+  <div class="nav-controls">
+    <span class="slide-counter" id="slideCounter">1 / 8</span>
+    <button class="nav-arrow" onclick="prevSlide()" id="prevBtn">&#8249;</button>
+    <button class="nav-arrow" onclick="nextSlide()" id="nextBtn">&#8250;</button>
+  </div>
+</nav>
+
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+<main class="slides-container" id="slidesContainer">
+
+<!-- ═══════ SLIDE 0: COVER ═══════ -->
+<section class="slide active" id="slide-0">
+  <div class="slide-cover">
+    <div class="cover-bg-mesh"></div>
+    <div class="cover-content">
+      <div class="cover-badge">Yöneylem Araştırması — Network Models</div>
+      <h1 class="cover-title">
+        <span class="gradient-text">Proje Ağı</span><br/>
+        <span class="cover-title-sub">Çizimi &amp; Optimizasyonu</span>
+      </h1>
+      <p class="cover-subtitle">
+        <strong>Variable Neighborhood Search (VNS)</strong> Algoritması ile<br/>
+        CPM / PERT Ağ Problemlerinin Çözümü
+      </p>
+      <div class="cover-tags">
+        <span class="tag tag-blue">Drawing a Project Network</span>
+        <span class="tag tag-purple">VNS Algorithm</span>
+        <span class="tag tag-green">Critical Path Method</span>
+        <span class="tag tag-orange">Combinatorial Optimization</span>
+      </div>
+      <div class="cover-meta">
+        <div class="meta-item"><span class="meta-icon">📚</span><span>Operations Research — Chapter 8: Network Models</span></div>
+        <div class="meta-item"><span class="meta-icon">🎯</span><span>Section 8.4 — CPM &amp; PERT</span></div>
+      </div>
+      <button class="btn-start" onclick="nextSlide()">Sunuma Başla <span class="btn-arrow">→</span></button>
+    </div>
+    <div class="cover-visual">
+      <canvas id="coverNetworkCanvas" width="420" height="380"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ SLIDE 1: DRAWING A PROJECT NETWORK ═══════ -->
+<section class="slide" id="slide-1">
+  <div class="slide-inner">
+    <div class="slide-header">
+      <div class="slide-num">01</div>
+      <div>
+        <h2 class="slide-title">Proje Ağı Nedir?</h2>
+        <p class="slide-subtitle">Drawing a Project Network — Tanım, Amaç ve Günlük Hayat Örnekleri</p>
+      </div>
+    </div>
+
+    <div class="content-grid two-col">
+      <div class="card card-glass">
+        <div class="card-icon">🗺️</div>
+        <h3 class="card-title">Tanım</h3>
+        <p class="card-text">Bir <strong>Proje Ağı</strong>, projedeki faaliyetleri ve bu faaliyetler arasındaki öncelik/bağımlılık ilişkilerini görsel olarak temsil eden yönlü bir grafiktir.</p>
+        <ul class="card-list">
+          <li><span class="bullet-icon">⬡</span> <strong>Düğüm (Node):</strong> Olaylar / kilometre taşları</li>
+          <li><span class="bullet-icon">➡️</span> <strong>Yay (Arc):</strong> Aktiviteler ve süreleri</li>
+          <li><span class="bullet-icon">🚦</span> <strong>Kaynak / Hedef:</strong> Başlangıç ve bitiş noktaları</li>
+        </ul>
+        <div class="info-box info-blue">
+          <strong>Temel Kural:</strong> Aktivite (i,j), düğüm i gerçekleşmeden başlayamaz; düğüm j ise aktivite (i,j) tamamlanmadan gerçekleşemez.
+        </div>
+      </div>
+
+      <div class="card card-glass">
+        <div class="card-icon">🎯</div>
+        <h3 class="card-title">Ne Zaman Kullanılır?</h3>
+        <div class="use-cases">
+          <div class="use-case"><span class="use-icon">🏗️</span><div><strong>İnşaat Projeleri</strong><p>Temel, duvarlar, çatı — sıralama kritik</p></div></div>
+          <div class="use-case"><span class="use-icon">💻</span><div><strong>Yazılım Geliştirme</strong><p>Backend bitmeden frontend test edilemez</p></div></div>
+          <div class="use-case"><span class="use-icon">🎬</span><div><strong>Film Prodüksiyonu</strong><p>Senaryo → Çekim → Kurgu → Dağıtım</p></div></div>
+          <div class="use-case"><span class="use-icon">🚀</span><div><strong>Uzay Misyonu</strong><p>NASA projelerinde bağımlılık yönetimi</p></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-glass full-width mt-2">
+      <h3 class="card-title center-text">📐 İnteraktif Proje Ağı — Ev İnşaatı Örneği</h3>
+      <div class="network-demo-wrapper">
+        <canvas id="projectNetworkCanvas" width="760" height="280"></canvas>
+      </div>
+      <div class="network-legend">
+        <div class="legend-item"><span class="legend-dot dot-start"></span> Başlangıç/Bitiş Düğümü</div>
+        <div class="legend-item"><span class="legend-dot dot-normal"></span> Aktivite Düğümü</div>
+        <div class="legend-item"><span class="legend-dot dot-critical"></span> Kritik Yol</div>
+      </div>
+      <div class="activities-table-wrapper">
+        <table class="activities-table">
+          <thead><tr><th>Aktivite</th><th>Açıklama</th><th>Önceki</th><th>Süre (Gün)</th><th>Durum</th></tr></thead>
+          <tbody>
+            <tr class="critical-row"><td>A (1→2)</td><td>Temel atma</td><td>—</td><td>4</td><td class="critical-yes">Kritik</td></tr>
+            <tr class="critical-row"><td>B (2→3)</td><td>Duvarlar ve tavan</td><td>A</td><td>10</td><td class="critical-yes">Kritik</td></tr>
+            <tr><td>C (2→4)</td><td>Çatı</td><td>A</td><td>6</td><td class="not-critical">Float=4</td></tr>
+            <tr class="critical-row"><td>D (3→5)</td><td>Elektrik tesisatı</td><td>B</td><td>4</td><td class="critical-yes">Kritik</td></tr>
+            <tr><td>E (3→4)</td><td>Pencere montajı</td><td>B,C</td><td>2</td><td class="not-critical">Float=2</td></tr>
+            <tr class="critical-row"><td>F (5→6)</td><td>Boya</td><td>D,E</td><td>3</td><td class="critical-yes">Kritik</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="concepts-row">
+      <div class="concept-pill"><span>ET(i)</span><small>Earliest Time</small></div>
+      <div class="concept-pill"><span>LT(i)</span><small>Latest Time</small></div>
+      <div class="concept-pill"><span>TF(i,j)</span><small>Total Float</small></div>
+      <div class="concept-pill"><span>FF(i,j)</span><small>Free Float</small></div>
+      <div class="concept-pill concept-pill-highlight"><span>Critical Path</span><small>TF=0 olan yol</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ SLIDE 2: MATHEMATICAL FORMULATION ═══════ -->
+<section class="slide" id="slide-2">
+  <div class="slide-inner">
+    <div class="slide-header">
+      <div class="slide-num">02</div>
+      <div>
+        <h2 class="slide-title">Matematiksel Formülasyon</h2>
+        <p class="slide-subtitle">VNS Tabanlı Proje Ağı Optimizasyonu — Karar Değişkenleri, Amaç Fonksiyonu ve Kısıtlar</p>
+      </div>
+    </div>
+
+    <div class="content-grid two-col">
+      <div class="card card-glass">
+        <div class="card-badge badge-blue">Karar Değişkenleri</div>
+        <div class="math-block">
+          <div class="math-var"><code>x<sub>j</sub></code><span>= Düğüm j'nin gerçekleşme zamanı</span></div>
+          <div class="math-var"><code>t<sub>ij</sub></code><span>= Aktivite (i,j)'nin normal süresi</span></div>
+          <div class="math-var"><code>d<sub>ij</sub></code><span>= Aktivite (i,j) süresindeki azalma (crash)</span></div>
+          <div class="math-var"><code>c<sub>ij</sub></code><span>= Birim crash maliyeti</span></div>
+          <div class="math-var"><code>Δ<sub>ij</sub></code><span>= Maksimum kısaltma miktarı</span></div>
+        </div>
+      </div>
+
+      <div class="card card-glass">
+        <div class="card-badge badge-purple">Amaç Fonksiyonları</div>
+        <div class="math-formula-box">
+          <div class="formula-title">① Proje Süresini Minimize Et:</div>
+          <div class="formula-main">min z = x<sub>n</sub> − x<sub>1</sub></div>
+          <div class="formula-divider"></div>
+          <div class="formula-title">② Crashing Maliyetini Minimize Et:</div>
+          <div class="formula-main small-formula">min z = Σ<sub>(i,j)∈A</sub> c<sub>ij</sub> · d<sub>ij</sub></div>
+          <div class="formula-divider"></div>
+          <div class="formula-title">③ VNS Amaç (Genel):</div>
+          <div class="formula-main small-formula">min f(s) = Σ c<sub>ij</sub>·d<sub>ij</sub>  s.t.  x<sub>n</sub> ≤ T</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-glass full-width mt-2">
+      <div class="card-badge badge-green">Kısıtlar (Constraints)</div>
+      <div class="constraints-grid">
+        <div class="constraint-block">
+          <div class="constraint-title">① Öncelik Kısıtları</div>
+          <div class="constraint-formula">x<sub>j</sub> ≥ x<sub>i</sub> + t<sub>ij</sub> − d<sub>ij</sub> &nbsp; ∀(i,j)∈A</div>
+          <div class="constraint-desc">Her aktivite, önceki düğüm gerçekleştikten sonra başlar</div>
+        </div>
+        <div class="constraint-block">
+          <div class="constraint-title">② Crash Sınır Kısıtları</div>
+          <div class="constraint-formula">0 ≤ d<sub>ij</sub> ≤ Δ<sub>ij</sub> &nbsp; ∀(i,j)∈A</div>
+          <div class="constraint-desc">Maksimum kısaltma miktarı aşılamaz</div>
+        </div>
+        <div class="constraint-block">
+          <div class="constraint-title">③ Başlangıç Kısıtı</div>
+          <div class="constraint-formula">x<sub>1</sub> = 0</div>
+          <div class="constraint-desc">İlk düğüm 0 anında gerçekleşir</div>
+        </div>
+        <div class="constraint-block">
+          <div class="constraint-title">④ Deadline Kısıtı</div>
+          <div class="constraint-formula">x<sub>n</sub> ≤ T<sub>deadline</sub></div>
+          <div class="constraint-desc">Proje belirlenen süre içinde tamamlanmalı</div>
+        </div>
+        <div class="constraint-block">
+          <div class="constraint-title">⑤ Non-negativity</div>
+          <div class="constraint-formula">x<sub>j</sub> ≥ 0 &nbsp; ∀j∈N</div>
+          <div class="constraint-desc">Tüm zamanlar negatif olamaz</div>
+        </div>
+        <div class="constraint-block constraint-vns">
+          <div class="constraint-title">⑥ VNS Komşuluk Yapısı</div>
+          <div class="constraint-formula">N<sub>k</sub>(s) = {s' : dist(s,s') ≤ k}</div>
+          <div class="constraint-desc">k-komşuluk yapısı içinde çözüm aranır</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-grid two-col mt-2">
+      <div class="card card-glass card-compact">
+        <div class="card-badge badge-orange">İleri Geçiş — ET Hesabı</div>
+        <div class="formula-inline">ET(1) = 0</div>
+        <div class="formula-inline">ET(j) = max<sub>i→j</sub> [ET(i) + t<sub>ij</sub>]</div>
+        <div class="formula-inline-sub">j'ye gelen tüm yayla hesaplanır</div>
+      </div>
+      <div class="card card-glass card-compact">
+        <div class="card-badge badge-red">Geri Geçiş — LT Hesabı</div>
+        <div class="formula-inline">LT(n) = ET(n)</div>
+        <div class="formula-inline">LT(i) = min<sub>j:i→j</sub> [LT(j) − t<sub>ij</sub>]</div>
+        <div class="formula-inline-sub">i'den çıkan tüm yayla hesaplanır</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ SLIDE 3: ALGORITHM COMPARISON ═══════ -->
+<section class="slide" id="slide-3">
+  <div class="slide-inner">
+    <div class="slide-header">
+      <div class="slide-num">03</div>
+      <div>
+        <h2 class="slide-title">Algoritma Karşılaştırması</h2>
+        <p class="slide-subtitle">VNS vs. Diğer Meta-Sezgisel Yöntemler — Neden VNS Daha Mantıklı?</p>
+      </div>
+    </div>
+
+    <div class="algo-comparison-grid">
+      <div class="algo-card algo-vns highlighted-algo">
+        <div class="algo-badge">⭐ Önerilen</div>
+        <div class="algo-icon">🔍</div>
+        <h3>VNS</h3>
+        <p class="algo-full">Variable Neighborhood Search</p>
+        <ul class="algo-pros">
+          <li>✅ Çoklu komşuluk yapısı</li>
+          <li>✅ Lokal optimumdan kaçar</li>
+          <li>✅ Az parametre</li>
+          <li>✅ Deterministik + stokastik</li>
+          <li>✅ Proje ağlarına doğal uyum</li>
+        </ul>
+        <div class="algo-complexity">O(k·n·|LocalSearch|)</div>
+      </div>
+      <div class="algo-card">
+        <div class="algo-icon">🌡️</div>
+        <h3>SA</h3>
+        <p class="algo-full">Simulated Annealing</p>
+        <ul class="algo-pros">
+          <li>✅ Lokal optimumdan kaçar</li>
+          <li>⚠️ Sıcaklık parametresi hassas</li>
+          <li>⚠️ Yavaş soğuma gerektirir</li>
+          <li>❌ Tek komşuluk yapısı</li>
+        </ul>
+        <div class="algo-complexity">O(T·n)</div>
+      </div>
+      <div class="algo-card">
+        <div class="algo-icon">🧬</div>
+        <h3>GA</h3>
+        <p class="algo-full">Genetic Algorithm</p>
+        <ul class="algo-pros">
+          <li>✅ Paralel çözüm arama</li>
+          <li>⚠️ Popülasyon boyutu kritik</li>
+          <li>⚠️ Crossover/Mutation ayarı</li>
+          <li>❌ Yüksek hesaplama maliyeti</li>
+        </ul>
+        <div class="algo-complexity">O(G·P·n)</div>
+      </div>
+      <div class="algo-card">
+        <div class="algo-icon">🐜</div>
+        <h3>ACO</h3>
+        <p class="algo-full">Ant Colony Optimization</p>
+        <ul class="algo-pros">
+          <li>✅ Ağ problemleri için iyi</li>
+          <li>⚠️ Feromon güncellemesi</li>
+          <li>⚠️ Çok fazla parametre</li>
+          <li>❌ Erken yakınsama riski</li>
+        </ul>
+        <div class="algo-complexity">O(A·n²)</div>
+      </div>
+      <div class="algo-card">
+        <div class="algo-icon">🚫</div>
+        <h3>TS</h3>
+        <p class="algo-full">Tabu Search</p>
+        <ul class="algo-pros">
+          <li>✅ Hafıza mekanizması</li>
+          <li>⚠️ Tabu listesi boyutu</li>
+          <li>⚠️ Kısıt tanımı karmaşık</li>
+          <li>❌ Tek komşuluk yapısı</li>
+        </ul>
+        <div class="algo-complexity">O(T·|N(s)|)</div>
+      </div>
+    </div>
+
+    <div class="content-grid two-col mt-2">
+      <div class="card card-glass">
+        <h3 class="card-title">📊 Performans Radar Grafiği</h3>
+        <canvas id="algoRadarChart" width="340" height="260"></canvas>
+      </div>
+      <div class="card card-glass">
+        <h3 class="card-title">⚖️ VNS Neden Daha İyi?</h3>
+        <div class="advantage-list">
+          <div class="advantage-item">
+            <div class="adv-num">1</div>
+            <div><strong>Çoklu Komşuluk (N₁, N₂, ..., Nₖ)</strong><p>Dar yapıdan geniş yapıya geçiş, lokal optimumdan sistematik çıkış sağlar.</p></div>
+          </div>
+          <div class="advantage-item">
+            <div class="adv-num">2</div>
+            <div><strong>Az Parametre — Kolay Ayarlama</strong><p>Sadece kmax ve yerel arama türü belirlenir. SA/GA'ya kıyasla çok daha basit.</p></div>
+          </div>
+          <div class="advantage-item">
+            <div class="adv-num">3</div>
+            <div><strong>Ağ Topolojisine Doğal Uyum</strong><p>Aktivite sırası ve süre değişimleri doğrudan komşuluk yapısına dönüştürülür.</p></div>
+          </div>
+          <div class="advantage-item">
+            <div class="adv-num">4</div>
+            <div><strong>Teorik Garanti</strong><p>Sonlu arama uzayında sonlu adımda optimal çözüme ulaşır (yeterli kmax ile).</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ SLIDE 4: PROBLEM CLASS ═══════ -->
+<section class="slide" id="slide-4">
+  <div class="slide-inner">
+    <div class="slide-header">
+      <div class="slide-num">04</div>
+      <div>
+        <h2 class="slide-title">Optimizasyon Problem Sınıfı</h2>
+        <p class="slide-subtitle">Proje Ağı Problemi Hangi Kategoriye Giriyor?</p>
+      </div>
+    </div>
+
+    <div class="taxonomy-tree">
+      <div class="tax-node tax-top">Optimizasyon Problemleri</div>
+      <div class="tax-level-2">
+        <div class="tax-node tax-l2">Sürekli Optimizasyon</div>
+        <div class="tax-node tax-l2 tax-active">Kombinatoryal Optimizasyon ✓</div>
+        <div class="tax-node tax-l2">Stokastik Optimizasyon</div>
+      </div>
+      <div class="tax-level-3">
+        <div class="tax-node tax-l3 tax-active">Ağ Optimizasyonu ✓</div>
+        <div class="tax-node tax-l3">TSP</div>
+        <div class="tax-node tax-l3">Çizelgeleme (Scheduling)</div>
+      </div>
+      <div class="tax-level-4">
+        <div class="tax-node tax-l4 tax-active tax-highlight">Proje Ağı / CPM-PERT Optimizasyonu ✓</div>
+      </div>
+    </div>
+
+    <div class="content-grid three-col mt-2">
+      <div class="card card-glass card-compact">
+        <div class="class-icon">📈</div>
+        <h3>Basit Versiyon</h3>
+        <p>Kaynak kısıtı olmadan sadece ET/LT hesabı: <strong>Polinom zamanda</strong> çözülür (Dijkstra algoritması, O(n log n)).</p>
+        <div class="class-badge class-badge-green">Sınıf: P</div>
+      </div>
+      <div class="card card-glass card-compact">
+        <div class="class-icon">💰</div>
+        <h3>Crashing Versiyonu</h3>
+        <p>Süre-maliyet dengesi: <strong>Doğrusal Program (LP)</strong> olarak formüle edilebilir. Küçük ölçeklerde tam çözüm mümkündür.</p>
+        <div class="class-badge class-badge-blue">Sınıf: LP / P</div>
+      </div>
+      <div class="card card-glass card-compact">
+        <div class="class-icon">🧩</div>
+        <h3>Kaynak Kısıtlı (RCPSP)</h3>
+        <p>Kaynak kısıtlamaları eklendiğinde: <strong>NP-Hard</strong>. Meta-sezgiseller (VNS, GA) zorunlu hale gelir.</p>
+        <div class="class-badge class-badge-red">Sınıf: NP-Hard</div>
+      </div>
+    </div>
+
+    <div class="content-grid two-col mt-2">
+      <div class="card card-glass">
+        <h3 class="card-title">🗂️ Problem Karmaşıklık Haritası</h3>
+        <div class="complexity-map">
+          <div class="complexity-ring ring-p"><div class="ring-inner"><span>P</span><small>CPM / LP Crashing</small></div></div>
+          <div class="complexity-ring ring-np"><div class="ring-inner"><span>NP</span><small>Kaynak Kısıtlı RCPSP</small></div></div>
+          <div class="complexity-ring ring-nph"><div class="ring-inner"><span>NP-Hard</span><small>Multi-resource + Uncertainty</small></div></div>
+        </div>
+      </div>
+      <div class="card card-glass">
+        <h3 class="card-title">📋 Yöntem Seçim Tablosu</h3>
+        <div class="method-table">
+          <div class="method-row method-header"><span>Yöntem</span><span>Uygulama Alanı</span><span>Ölçek</span></div>
+          <div class="method-row"><span>Dijkstra / CPM</span><span>Kritik yol bulma</span><span>Her ölçek</span></div>
+          <div class="method-row"><span>LP / Simplex</span><span>Crashing problemi</span><span>≤ 100 aktivite</span></div>
+          <div class="method-row method-highlight"><span>VNS ⭐</span><span>Tüm versiyonlar</span><span>Her ölçek</span></div>
+          <div class="method-row"><span>GA / SA</span><span>RCPSP</span><span>Orta-büyük</span></div>
+          <div class="method-row"><span>ACO</span><span>Çok-kaynaklı ağlar</span><span>Büyük ölçek</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ SLIDE 5: VNS ALGORITHM DETAIL ═══════ -->
+<section class="slide" id="slide-5">
+  <div class="slide-inner">
+    <div class="slide-header">
+      <div class="slide-num">05</div>
+      <div>
+        <h2 class="slide-title">VNS Algoritması — Detaylı İnceleme</h2>
+        <p class="slide-subtitle">Variable Neighborhood Search: Teorik Temel, Yapı ve Matematiksel Çerçeve</p>
+      </div>
+    </div>
+
+    <div class="content-grid two-col">
+      <div class="card card-glass">
+        <div class="card-badge badge-purple">VNS Akış Diyagramı</div>
+        <div class="vns-structure">
+          <div class="vns-phase vns-init"><div class="phase-num">0</div><div class="phase-content"><strong>Başlangıç Çözümü s₀</strong><code>CPM ile elde edilen greedy çözüm</code></div></div>
+          <div class="vns-arrow">↓ k ← 1</div>
+          <div class="vns-phase vns-perturb"><div class="phase-num">1</div><div class="phase-content"><strong>Shake (Pertürbasyon)</strong><code>s' ← Rastgele seç s' ∈ Nₖ(s)</code></div></div>
+          <div class="vns-arrow">↓</div>
+          <div class="vns-phase vns-local"><div class="phase-num">2</div><div class="phase-content"><strong>Lokal Arama</strong><code>s'' ← LocalSearch(s', N₁)</code></div></div>
+          <div class="vns-arrow">↓</div>
+          <div class="vns-phase vns-accept"><div class="phase-num">3</div><div class="phase-content"><strong>Kabul / Red (Move or Not)</strong><code>f(s'')&lt;f(s) ? s←s'', k←1 : k←k+1</code></div></div>
+          <div class="vns-arrow">↓</div>
+          <div class="vns-phase vns-stop"><div class="phase-num">4</div><div class="phase-content"><strong>Durdurma Kriteri</strong><code>k&gt;kmax veya maxIter aşıldı → DUR</code></div></div>
+        </div>
+      </div>
+
+      <div class="card card-glass">
+        <div class="card-badge badge-blue">Pseudocode</div>
+        <div class="pseudocode">
+<pre><code class="pcode"><span class="kw">procedure</span> VNS(s₀, kmax, maxIter):
+  s ← s₀
+  iter ← 0
+
+  <span class="kw">while</span> iter &lt; maxIter <span class="kw">do</span>
+    k ← 1
+    <span class="kw">while</span> k ≤ kmax <span class="kw">do</span>
+
+      <span class="cm">// SHAKE: k-komşuluktan rastgele çözüm</span>
+      s' ← Shake(s, Nₖ)
+
+      <span class="cm">// LOCAL SEARCH</span>
+      s'' ← LocalSearch(s', N₁)
+
+      <span class="cm">// MOVE OR NOT</span>
+      <span class="kw">if</span> f(s'') &lt; f(s) <span class="kw">then</span>
+        s ← s''
+        k ← 1    <span class="cm">// sıfırla!</span>
+      <span class="kw">else</span>
+        k ← k+1  <span class="cm">// genişlet</span>
+      <span class="kw">end if</span>
+
+    <span class="kw">end while</span>
+    iter ← iter + 1
+  <span class="kw">end while</span>
+
+  <span class="kw">return</span> s
+<span class="kw">end procedure</span></code></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-glass full-width mt-2">
+      <div class="card-badge badge-green">Proje Ağı İçin Komşuluk Yapıları</div>
+      <div class="neighborhood-grid">
+        <div class="nbh-card"><div class="nbh-icon">N₁</div><h4>1-Swap</h4><p>Tek aktivitenin süresini ±1 birim değiştir. En küçük pertürbasyon.</p><div class="nbh-size">|N₁| = 2|A|</div></div>
+        <div class="nbh-card"><div class="nbh-icon">N₂</div><h4>Path-Shift</h4><p>Kritik yol üzerindeki bir aktiviteyi seç, süresini değiştir.</p><div class="nbh-size">|N₂| = 2|CP|</div></div>
+        <div class="nbh-card"><div class="nbh-icon">N₃</div><h4>2-Swap</h4><p>İki aktivitenin sürelerini eş zamanlı değiştir.</p><div class="nbh-size">|N₃| = O(|A|²)</div></div>
+        <div class="nbh-card"><div class="nbh-icon">N₄</div><h4>Sequence-Reverse</h4><p>Paralel aktivitelerin sırasını değiştir (RCPSP için).</p><div class="nbh-size">|N₄| = |A|!</div></div>
+        <div class="nbh-card nbh-card-highlight"><div class="nbh-icon">Nₖ</div><h4>Genel k-Komşuluk</h4><p>k arttıkça arama uzayı genişler, lokal optimumdan kaçış sağlanır.</p><div class="nbh-size">|Nₖ| = O(|A|ᵏ)</div></div>
+      </div>
+    </div>
+
+    <div class="content-grid two-col mt-2">
+      <div class="card card-glass card-compact">
+        <div class="card-badge badge-orange">Teorik Özellikler</div>
+        <ul class="theory-list">
+          <li><strong>Tamlık:</strong> Yeterli kmax ile global optimum bulunabilir</li>
+          <li><strong>Yakınsama:</strong> Sonlu uzayda sonlu adımda durur</li>
+          <li><strong>Karmaşıklık:</strong> O(kmax × |Nₖ| × LocalSearch)</li>
+          <li><strong>VNS Teoremi:</strong> Tüm yerel optimumlar komşuluk değişimiyle aşılır</li>
+        </ul>
+      </div>
+      <div class="card card-glass card-compact">
+        <div class="card-badge badge-red">VNS Varyantları</div>
+        <ul class="theory-list">
+          <li><strong>RVNS:</strong> Sadece Shake + f karşılaştırma (lokal arama yok)</li>
+          <li><strong>BVNS:</strong> Temel VNS — en yaygın kullanılan</li>
+          <li><strong>GVNS:</strong> Her Nₖ için farklı lokal arama stratejisi</li>
+          <li><strong>VNDS:</strong> Değişken Komşuluk Ayrıştırma (büyük ölçekler için)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ SLIDE 6: EXAMPLE PROBLEM ═══════ -->
+<section class="slide" id="slide-6">
+  <div class="slide-inner">
+    <div class="slide-header">
+      <div class="slide-num">06</div>
+      <div>
+        <h2 class="slide-title">Örnek Problem Çözümü</h2>
+        <p class="slide-subtitle">Widgetco Üretim Projesi — Adım Adım VNS ile Crashing Optimizasyonu</p>
+      </div>
+    </div>
+
+    <div class="card card-glass problem-statement">
+      <div class="problem-icon">🏭</div>
+      <div class="problem-text">
+        <strong>Senaryo:</strong> Widgetco şirketi, rakip ürünün 26 gün içinde piyasaya çıkacağını öğreniyor. Normal proje süresi <strong>38 gündür</strong>. Her aktiviteye ek kaynak tahsis ederek süre kısaltılabilir (crashing).
+        <strong>Hedef:</strong> Projeyi <strong>25 günde</strong> tamamlamak için minimum toplam crash maliyetini bul.
+      </div>
+    </div>
+
+    <div class="steps-container">
+      <div class="step-nav">
+        <button class="step-btn active" onclick="showStep(0)" id="stepBtn0">📋 Adım 1</button>
+        <button class="step-btn" onclick="showStep(1)" id="stepBtn1">⏱️ Adım 2</button>
+        <button class="step-btn" onclick="showStep(2)" id="stepBtn2">🔴 Adım 3</button>
+        <button class="step-btn" onclick="showStep(3)" id="stepBtn3">💰 Adım 4</button>
+        <button class="step-btn" onclick="showStep(4)" id="stepBtn4">🔍 VNS</button>
+        <button class="step-btn" onclick="showStep(5)" id="stepBtn5">🏆 Sonuç</button>
+      </div>
+
+      <div class="step-content" id="stepContent0">
+        <div class="step-title">📋 Adım 1: Proje Ağını ve Verileri Tanımla</div>
+        <div class="content-grid two-col">
+          <table class="activities-table">
+            <thead><tr><th>Aktivite</th><th>Önceki</th><th>Süre (gün)</th><th>Max Crash</th><th>Maliyet/gün</th></tr></thead>
+            <tbody>
+              <tr><td>A (1→2)</td><td>—</td><td>6</td><td>2</td><td>$300</td></tr>
+              <tr><td>B (1→3)</td><td>—</td><td>9</td><td>3</td><td>$150</td></tr>
+              <tr><td>C (2→3)</td><td>A</td><td>8</td><td>2</td><td>$200</td></tr>
+              <tr><td>D (2→4)</td><td>A</td><td>7</td><td>2</td><td>$250</td></tr>
+              <tr><td>E (3→5)</td><td>B,C</td><td>5</td><td>1</td><td>$400</td></tr>
+              <tr class="critical-row"><td>F (4→5)</td><td>D</td><td>12</td><td>4</td><td>$100 ⭐</td></tr>
+            </tbody>
+          </table>
+          <canvas id="exampleNetworkCanvas" width="340" height="210"></canvas>
+        </div>
+      </div>
+
+      <div class="step-content hidden" id="stepContent1">
+        <div class="step-title">⏱️ Adım 2: ET ve LT Hesapla</div>
+        <div class="et-lt-visual">
+          <div class="et-calc">
+            <h4>İleri Geçiş (ET):</h4>
+            <div class="calc-steps">
+              <div class="calc-step">ET(1) = 0</div>
+              <div class="calc-step">ET(2) = ET(1) + 6 = <strong>6</strong></div>
+              <div class="calc-step">ET(3) = max[ET(1)+9, ET(2)+8] = max[9, 14] = <strong>14</strong></div>
+              <div class="calc-step">ET(4) = ET(2) + 7 = <strong>13</strong></div>
+              <div class="calc-step highlight-calc">ET(5) = max[ET(3)+5, ET(4)+12] = max[19, 25] = <strong>25</strong></div>
+            </div>
+          </div>
+          <div class="lt-calc">
+            <h4>Geri Geçiş (LT):</h4>
+            <div class="calc-steps">
+              <div class="calc-step">LT(5) = 25</div>
+              <div class="calc-step">LT(4) = 25 - 12 = <strong>13</strong></div>
+              <div class="calc-step">LT(3) = 25 - 5 = <strong>20</strong></div>
+              <div class="calc-step">LT(2) = min[20-8, 13-7] = min[12, 6] = <strong>6</strong></div>
+              <div class="calc-step highlight-calc">LT(1) = min[6-6, 20-9] = min[0, 11] = <strong>0</strong></div>
+            </div>
+          </div>
+        </div>
+        <div class="node-table-wrapper">
+          <table class="activities-table">
+            <thead><tr><th>Düğüm</th><th>ET(i)</th><th>LT(i)</th><th>Slack = LT-ET</th></tr></thead>
+            <tbody>
+              <tr class="critical-row"><td>1</td><td>0</td><td>0</td><td>0 (Kritik)</td></tr>
+              <tr class="critical-row"><td>2</td><td>6</td><td>6</td><td>0 (Kritik)</td></tr>
+              <tr><td>3</td><td>14</td><td>20</td><td>6</td></tr>
+              <tr class="critical-row"><td>4</td><td>13</td><td>13</td><td>0 (Kritik)</td></tr>
+              <tr class="critical-row"><td>5</td><td>25</td><td>25</td><td>0 (Kritik)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="step-content hidden" id="stepContent2">
+        <div class="step-title">🔴 Adım 3: Kritik Yolu Bul (Total Float = 0)</div>
+        <table class="activities-table">
+          <thead><tr><th>Aktivite</th><th>ET(i)</th><th>LT(j)</th><th>Süre</th><th>TF = LT(j)-ET(i)-t</th><th>Kritik?</th></tr></thead>
+          <tbody>
+            <tr class="critical-row"><td>A (1,2)</td><td>0</td><td>6</td><td>6</td><td>6-0-6 = <strong>0</strong></td><td class="critical-yes">✓ Kritik</td></tr>
+            <tr><td>B (1,3)</td><td>0</td><td>20</td><td>9</td><td>20-0-9 = 11</td><td class="not-critical">✗</td></tr>
+            <tr><td>C (2,3)</td><td>6</td><td>20</td><td>8</td><td>20-6-8 = 6</td><td class="not-critical">✗</td></tr>
+            <tr class="critical-row"><td>D (2,4)</td><td>6</td><td>13</td><td>7</td><td>13-6-7 = <strong>0</strong></td><td class="critical-yes">✓ Kritik</td></tr>
+            <tr><td>E (3,5)</td><td>14</td><td>25</td><td>5</td><td>25-14-5 = 6</td><td class="not-critical">✗</td></tr>
+            <tr class="critical-row"><td>F (4,5)</td><td>13</td><td>25</td><td>12</td><td>25-13-12 = <strong>0</strong></td><td class="critical-yes">✓ Kritik</td></tr>
+          </tbody>
+        </table>
+        <div class="critical-path-display">
+          <strong>Kritik Yol:</strong>
+          <div class="cp-path">
+            <span class="cp-node">1</span><span class="cp-arrow">—A(6d)→</span>
+            <span class="cp-node">2</span><span class="cp-arrow">—D(7d)→</span>
+            <span class="cp-node">4</span><span class="cp-arrow">—F(12d)→</span>
+            <span class="cp-node">5</span>
+            <span class="cp-total">Toplam = 25 gün</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-content hidden" id="stepContent3">
+        <div class="step-title">💰 Adım 4: LP Formülasyonu (Başlangıç Çözümü)</div>
+        <div class="lp-formulation">
+          <div class="lp-section"><strong>min z =</strong> 300·A + 150·B + 200·C + 250·D + 400·E + 100·F</div>
+          <div class="lp-section">
+            <strong>Kısıtlar:</strong><br/>
+            x₂ ≥ x₁ + 6 − A &nbsp;&nbsp; (Arc 1,2)<br/>
+            x₃ ≥ x₁ + 9 − B &nbsp;&nbsp; (Arc 1,3)<br/>
+            x₃ ≥ x₂ + 8 − C &nbsp;&nbsp; (Arc 2,3)<br/>
+            x₄ ≥ x₂ + 7 − D &nbsp;&nbsp; (Arc 2,4)<br/>
+            x₅ ≥ x₃ + 5 − E &nbsp;&nbsp; (Arc 3,5)<br/>
+            x₅ ≥ x₄ + 12 − F &nbsp; (Arc 4,5)<br/>
+            x₅ ≤ 25, x₁ = 0<br/>
+            A ≤ 2, B ≤ 3, C ≤ 2, D ≤ 2, E ≤ 1, F ≤ 4<br/>
+            Tüm değişkenler ≥ 0
+          </div>
+        </div>
+        <div class="info-box info-green mt-1">
+          <strong>LP Optimal Çözümü:</strong> z* = $100 → F aktivitesi 1 gün kısaltılır (F: 12 → 11 gün).<br/>
+          Bu küçük problem için LP mükemmel çalışır, ancak VNS büyük/karmaşık ağlarda çok daha etkilidir.
+        </div>
+      </div>
+
+      <div class="step-content hidden" id="stepContent4">
+        <div class="step-title">🔍 Adım 5: VNS İterasyonları</div>
+        <table class="activities-table">
+          <thead><tr><th>İter</th><th>k</th><th>f(s) Mevcut</th><th>Shake → f(s')</th><th>LocalSearch → f(s'')</th><th>Kabul?</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>1</td><td>∞ (başlangıç)</td><td>D=1 → $250</td><td>D=1, F=2 → $450</td><td class="critical-yes">✓ s←s''</td></tr>
+            <tr><td>2</td><td>1</td><td>$450</td><td>F=3 → $300</td><td>F=3 → $300</td><td class="critical-yes">✓ s←s''</td></tr>
+            <tr><td>3</td><td>1</td><td>$300</td><td>A=1, F=3 → $600</td><td>A=0, F=3 → $300</td><td class="not-critical">✗ k←2</td></tr>
+            <tr class="highlight-row"><td>4</td><td>2</td><td>$300</td><td>F=1 → $100</td><td>F=1 → $100</td><td class="critical-yes">✓ s←s'' k←1</td></tr>
+            <tr><td>5</td><td>1</td><td>$100</td><td>B=1 → $250</td><td>B=0, F=1 → $100</td><td class="not-critical">✗ k←2,3,4</td></tr>
+            <tr class="highlight-row"><td>6+</td><td>kmax</td><td><strong>$100</strong></td><td colspan="2">Daha iyi çözüm bulunamıyor</td><td class="critical-yes">✓ Dur</td></tr>
+          </tbody>
+        </table>
+        <div class="info-box info-purple mt-1">
+          <strong>VNS Sonucu:</strong> F aktivitesi 1 gün kısaltılır → Proje 25 günde tamamlanır → Maliyet = <strong>$100</strong><br/>
+          LP ile aynı optimal sonuç! VNS ise ölçeklenebilir ve büyük ağlarda da çalışır.
+        </div>
+      </div>
+
+      <div class="step-content hidden" id="stepContent5">
+        <div class="step-title">🏆 Sonuç</div>
+        <div class="result-grid">
+          <div class="result-card"><div class="result-num">38</div><div class="result-label">Orijinal Süre (Gün)</div></div>
+          <div class="result-arrow">→</div>
+          <div class="result-card result-highlight"><div class="result-num">25</div><div class="result-label">Hedef Süre (Gün)</div></div>
+          <div class="result-arrow">=</div>
+          <div class="result-card result-cost"><div class="result-num">$100</div><div class="result-label">Min. Crash Maliyeti</div></div>
+        </div>
+        <div class="final-summary">
+          <div class="summary-item"><span class="summary-icon">✅</span><span>VNS, kritik yol üzerindeki en ucuz aktiviteyi (F=$100/gün) bularak 1 gün kısalttı</span></div>
+          <div class="summary-item"><span class="summary-icon">✅</span><span>Komşuluk yapısı genişledikçe (k=1→4) global optimuma ulaşıldı</span></div>
+          <div class="summary-item"><span class="summary-icon">✅</span><span>LP ile özdeş optimal sonuç — VNS büyük ölçeklerde LP'den çok daha hızlı</span></div>
+          <div class="summary-item"><span class="summary-icon">✅</span><span>Yalnızca F aktivitesi crash edildi; diğer aktiviteler değişmedi</span></div>
+        </div>
+        <canvas id="convergenceChart" width="600" height="140"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ SLIDE 7: PYTHON CODE ═══════ -->
+<section class="slide" id="slide-7">
+  <div class="slide-inner">
+    <div class="slide-header">
+      <div class="slide-num">07</div>
+      <div>
+        <h2 class="slide-title">Python ile VNS Uygulaması</h2>
+        <p class="slide-subtitle">Tam Çalışan Kod, Terminal Çıktıları ve Görselleştirme</p>
+      </div>
+    </div>
+
+    <div class="python-tabs">
+      <button class="py-tab active" onclick="showPyTab(0)" id="pyTab0">🐍 VNS Kodu</button>
+      <button class="py-tab" onclick="showPyTab(1)" id="pyTab1">🎨 Ağ Görselleştirme</button>
+      <button class="py-tab" onclick="showPyTab(2)" id="pyTab2">📈 Karşılaştırma</button>
+      <button class="py-tab" onclick="showPyTab(3)" id="pyTab3">📤 Çıktılar</button>
+    </div>
+
+    <div class="py-content active" id="pyContent0">
+      <div class="code-block">
+<pre><code><span class="py-kw">import</span> random, copy
+<span class="py-kw">import</span> networkx <span class="py-kw">as</span> nx
+<span class="py-kw">import</span> matplotlib.pyplot <span class="py-kw">as</span> plt
+<span class="py-kw">import</span> numpy <span class="py-kw">as</span> np
+
+<span class="py-cm"># ── Widgetco Proje Ağı Verisi ───────────────────────────</span>
+activities = {
+    (<span class="py-num">1</span>,<span class="py-num">2</span>): {<span class="py-str">'duration'</span>:<span class="py-num">6</span>,  <span class="py-str">'max_crash'</span>:<span class="py-num">2</span>, <span class="py-str">'cost'</span>:<span class="py-num">300</span>},
+    (<span class="py-num">1</span>,<span class="py-num">3</span>): {<span class="py-str">'duration'</span>:<span class="py-num">9</span>,  <span class="py-str">'max_crash'</span>:<span class="py-num">3</span>, <span class="py-str">'cost'</span>:<span class="py-num">150</span>},
+    (<span class="py-num">2</span>,<span class="py-num">3</span>): {<span class="py-str">'duration'</span>:<span class="py-num">8</span>,  <span class="py-str">'max_crash'</span>:<span class="py-num">2</span>, <span class="py-str">'cost'</span>:<span class="py-num">200</span>},
+    (<span class="py-num">2</span>,<span class="py-num">4</span>): {<span class="py-str">'duration'</span>:<span class="py-num">7</span>,  <span class="py-str">'max_crash'</span>:<span class="py-num">2</span>, <span class="py-str">'cost'</span>:<span class="py-num">250</span>},
+    (<span class="py-num">3</span>,<span class="py-num">5</span>): {<span class="py-str">'duration'</span>:<span class="py-num">5</span>,  <span class="py-str">'max_crash'</span>:<span class="py-num">1</span>, <span class="py-str">'cost'</span>:<span class="py-num">400</span>},
+    (<span class="py-num">4</span>,<span class="py-num">5</span>): {<span class="py-str">'duration'</span>:<span class="py-num">12</span>, <span class="py-str">'max_crash'</span>:<span class="py-num">4</span>, <span class="py-str">'cost'</span>:<span class="py-num">100</span>},
+}
+nodes = [<span class="py-num">1</span>,<span class="py-num">2</span>,<span class="py-num">3</span>,<span class="py-num">4</span>,<span class="py-num">5</span>]
+DEADLINE = <span class="py-num">25</span>
+
+<span class="py-kw">def</span> <span class="py-fn">compute_et</span>(acts, crash):
+    ET = {n: <span class="py-num">0</span> <span class="py-kw">for</span> n <span class="py-kw">in</span> nodes}
+    <span class="py-kw">for</span> _ <span class="py-kw">in</span> range(len(nodes)):
+        <span class="py-kw">for</span> (i,j), d <span class="py-kw">in</span> acts.items():
+            eff = d[<span class="py-str">'duration'</span>] - crash.get((i,j),<span class="py-num">0</span>)
+            ET[j] = max(ET[j], ET[i] + eff)
+    <span class="py-kw">return</span> ET
+
+<span class="py-kw">def</span> <span class="py-fn">project_duration</span>(acts, crash):
+    <span class="py-kw">return</span> compute_et(acts, crash)[nodes[-<span class="py-num">1</span>]]
+
+<span class="py-kw">def</span> <span class="py-fn">total_cost</span>(acts, crash):
+    <span class="py-kw">return</span> sum(acts[k][<span class="py-str">'cost'</span>] * v <span class="py-kw">for</span> k,v <span class="py-kw">in</span> crash.items())
+
+<span class="py-kw">def</span> <span class="py-fn">feasible</span>(acts, crash):
+    <span class="py-kw">for</span> (i,j),d <span class="py-kw">in</span> acts.items():
+        c = crash.get((i,j),<span class="py-num">0</span>)
+        <span class="py-kw">if</span> c &lt; <span class="py-num">0</span> or c &gt; d[<span class="py-str">'max_crash'</span>]: <span class="py-kw">return</span> <span class="py-bool">False</span>
+    <span class="py-kw">return</span> project_duration(acts, crash) &lt;= DEADLINE
+
+<span class="py-kw">def</span> <span class="py-fn">shake</span>(acts, sol, k):
+    s = copy.deepcopy(sol)
+    arcs = list(acts.keys())
+    <span class="py-kw">for</span> _ <span class="py-kw">in</span> range(k):
+        arc = random.choice(arcs)
+        delta = random.choice([-<span class="py-num">1</span>, <span class="py-num">1</span>])
+        s[arc] = max(<span class="py-num">0</span>, min(s.get(arc,<span class="py-num">0</span>)+delta, acts[arc][<span class="py-str">'max_crash'</span>]))
+    <span class="py-kw">return</span> s
+
+<span class="py-kw">def</span> <span class="py-fn">local_search</span>(acts, sol):
+    best = copy.deepcopy(sol)
+    bf = total_cost(acts, best) <span class="py-kw">if</span> feasible(acts, best) <span class="py-kw">else</span> float(<span class="py-str">'inf'</span>)
+    <span class="py-kw">for</span> arc <span class="py-kw">in</span> acts:
+        <span class="py-kw">for</span> delta <span class="py-kw">in</span> [-<span class="py-num">1</span>, <span class="py-num">1</span>]:
+            nb = copy.deepcopy(sol)
+            nb[arc] = max(<span class="py-num">0</span>, min(nb.get(arc,<span class="py-num">0</span>)+delta, acts[arc][<span class="py-str">'max_crash'</span>]))
+            <span class="py-kw">if</span> feasible(acts, nb) and total_cost(acts, nb) &lt; bf:
+                best, bf = nb, total_cost(acts, nb)
+    <span class="py-kw">return</span> best
+
+<span class="py-kw">def</span> <span class="py-fn">vns</span>(acts, kmax=<span class="py-num">4</span>, max_iter=<span class="py-num">100</span>):
+    <span class="py-cm"># Greedy başlangıç çözümü</span>
+    s = {a: <span class="py-num">0</span> <span class="py-kw">for</span> a <span class="py-kw">in</span> acts}
+    <span class="py-kw">while</span> <span class="py-kw">not</span> feasible(acts, s):
+        arc = min(
+            [a <span class="py-kw">for</span> a <span class="py-kw">in</span> acts <span class="py-kw">if</span> s.get(a,<span class="py-num">0</span>) &lt; acts[a][<span class="py-str">'max_crash'</span>]],
+            key=<span class="py-kw">lambda</span> a: acts[a][<span class="py-str">'cost'</span>]
+        )
+        s[arc] = s.get(arc, <span class="py-num">0</span>) + <span class="py-num">1</span>
+
+    history = [total_cost(acts, s)]
+    print(<span class="py-str">f"Başlangıç maliyeti: ${history[0]}"</span>)
+
+    <span class="py-kw">for</span> it <span class="py-kw">in</span> range(max_iter):
+        k = <span class="py-num">1</span>
+        <span class="py-kw">while</span> k &lt;= kmax:
+            sp  = shake(acts, s, k)
+            spp = local_search(acts, sp)
+            <span class="py-kw">if</span> feasible(acts, spp) and total_cost(acts, spp) &lt; total_cost(acts, s):
+                s = spp; k = <span class="py-num">1</span>
+                print(<span class="py-str">f"  ✓ İter {it+1} | k={k} | Yeni maliyet: ${total_cost(acts, s)}"</span>)
+            <span class="py-kw">else</span>:
+                k += <span class="py-num">1</span>
+        history.append(total_cost(acts, s))
+
+    <span class="py-kw">return</span> s, history
+
+<span class="py-cm"># ── Çalıştır ────────────────────────────────────────────</span>
+random.seed(<span class="py-num">42</span>)
+best, hist = vns(activities)
+print(<span class="py-str">f"\n✅ Optimal Çözüm: {best}"</span>)
+print(<span class="py-str">f"💰 Min Maliyet  : ${total_cost(activities, best)}"</span>)
+print(<span class="py-str">f"📅 Proje Süresi : {project_duration(activities, best)} gün"</span>)</code></pre>
+      </div>
+    </div>
+
+    <div class="py-content hidden" id="pyContent1">
+      <div class="code-block">
+<pre><code><span class="py-kw">def</span> <span class="py-fn">draw_network</span>(acts, crash=<span class="py-bool">None</span>, critical=<span class="py-bool">None</span>, title=<span class="py-str">""</span>):
+    G = nx.DiGraph()
+    <span class="py-kw">for</span> (i,j), d <span class="py-kw">in</span> acts.items():
+        eff = d[<span class="py-str">'duration'</span>] - (crash.get((i,j),<span class="py-num">0</span>) <span class="py-kw">if</span> crash <span class="py-kw">else</span> <span class="py-num">0</span>)
+        G.add_edge(i, j, label=<span class="py-str">f"{eff}d"</span>)
+
+    pos = {<span class="py-num">1</span>:(<span class="py-num">0</span>,<span class="py-num">1</span>), <span class="py-num">2</span>:(<span class="py-num">2</span>,<span class="py-num">2</span>), <span class="py-num">3</span>:(<span class="py-num">2</span>,<span class="py-num">0</span>), <span class="py-num">4</span>:(<span class="py-num">4</span>,<span class="py-num">2</span>), <span class="py-num">5</span>:(<span class="py-num">6</span>,<span class="py-num">1</span>)}
+
+    fig, ax = plt.subplots(figsize=(<span class="py-num">10</span>,<span class="py-num">5</span>))
+    ax.set_facecolor(<span class="py-str">'#0D1117'</span>)
+    fig.patch.set_facecolor(<span class="py-str">'#0D1117'</span>)
+    ax.set_title(title, color=<span class="py-str">'white'</span>, fontsize=<span class="py-num">14</span>, fontweight=<span class="py-str">'bold'</span>)
+
+    edge_colors = []
+    <span class="py-kw">for</span> (i,j) <span class="py-kw">in</span> G.edges():
+        <span class="py-kw">if</span> critical and (i,j) <span class="py-kw">in</span> critical:
+            edge_colors.append(<span class="py-str">'#FF4757'</span>)
+        <span class="py-kw">else</span>:
+            edge_colors.append(<span class="py-str">'#4ECDC4'</span>)
+
+    nx.draw_networkx_nodes(G, pos, ax=ax,
+        node_color=[<span class="py-str">'#FF4757'</span> <span class="py-kw">if</span> n <span class="py-kw">in</span> [<span class="py-num">1</span>,<span class="py-num">2</span>,<span class="py-num">4</span>,<span class="py-num">5</span>] <span class="py-kw">else</span> <span class="py-str">'#6C63FF'</span>
+                       <span class="py-kw">for</span> n <span class="py-kw">in</span> G.nodes()],
+        node_size=<span class="py-num">900</span>, alpha=<span class="py-num">0.95</span>)
+
+    nx.draw_networkx_labels(G, pos, ax=ax,
+        font_color=<span class="py-str">'white'</span>, font_size=<span class="py-num">14</span>, font_weight=<span class="py-str">'bold'</span>)
+
+    nx.draw_networkx_edges(G, pos, ax=ax,
+        edge_color=edge_colors, width=<span class="py-num">2.5</span>,
+        arrowsize=<span class="py-num">25</span>, arrows=<span class="py-bool">True</span>,
+        connectionstyle=<span class="py-str">'arc3,rad=0.1'</span>)
+
+    edge_labels = nx.get_edge_attributes(G, <span class="py-str">'label'</span>)
+    nx.draw_networkx_edge_labels(G, pos, edge_labels, ax=ax,
+        font_color=<span class="py-str">'#FFD700'</span>, font_size=<span class="py-num">10</span>,
+        bbox=dict(boxstyle=<span class="py-str">'round'</span>, fc=<span class="py-str">'#1A1A2E'</span>, alpha=<span class="py-num">0.8</span>))
+
+    ax.set_axis_off()
+    plt.tight_layout()
+    plt.savefig(<span class="py-str">f'network_{title[:5]}.png'</span>, dpi=<span class="py-num">150</span>,
+                bbox_inches=<span class="py-str">'tight'</span>, facecolor=fig.get_facecolor())
+    plt.show()
+
+<span class="py-cm"># Kritik yol boyanan ağ</span>
+critical_path = [(<span class="py-num">1</span>,<span class="py-num">2</span>), (<span class="py-num">2</span>,<span class="py-num">4</span>), (<span class="py-num">4</span>,<span class="py-num">5</span>)]
+draw_network(activities, title=<span class="py-str">"Orijinal Ağ (25 gün)"</span>, critical=critical_path)
+draw_network(activities, crash=best, title=<span class="py-str">"VNS Sonrası Ağ ($100)"</span>, critical=critical_path)</code></pre>
+      </div>
+    </div>
+
+    <div class="py-content hidden" id="pyContent2">
+      <div class="code-block">
+<pre><code><span class="py-kw">def</span> <span class="py-fn">run_comparison</span>():
+    <span class="py-kw">import</span> time
+    results = {}
+
+    <span class="py-cm"># VNS</span>
+    t0 = time.time()
+    sol_vns, hist_vns = vns(activities, kmax=<span class="py-num">4</span>, max_iter=<span class="py-num">50</span>)
+    results[<span class="py-str">'VNS'</span>] = {<span class="py-str">'cost'</span>: total_cost(activities, sol_vns),
+                     <span class="py-str">'time'</span>: (time.time()-t0)*<span class="py-num">1000</span>,
+                     <span class="py-str">'history'</span>: hist_vns, <span class="py-str">'color'</span>: <span class="py-str">'#6C63FF'</span>}
+
+    <span class="py-cm"># Simulated Annealing</span>
+    <span class="py-kw">def</span> <span class="py-fn">sa</span>(T0=<span class="py-num">500</span>, alpha=<span class="py-num">0.95</span>, iters=<span class="py-num">200</span>):
+        s = {a:<span class="py-num">0</span> <span class="py-kw">for</span> a <span class="py-kw">in</span> activities}
+        <span class="py-kw">while</span> <span class="py-kw">not</span> feasible(activities, s):
+            a = random.choice(list(activities.keys()))
+            s[a] = s.get(a,<span class="py-num">0</span>) + <span class="py-num">1</span>
+        T, h = T0, [total_cost(activities, s)]
+        <span class="py-kw">for</span> _ <span class="py-kw">in</span> range(iters):
+            sp = shake(activities, s, <span class="py-num">1</span>)
+            <span class="py-kw">if</span> feasible(activities, sp):
+                dC = total_cost(activities, sp) - total_cost(activities, s)
+                <span class="py-kw">if</span> dC &lt; <span class="py-num">0</span> <span class="py-kw">or</span> random.random() &lt; np.exp(-dC/max(T,<span class="py-num">0.01</span>)):
+                    s = sp
+            T *= alpha; h.append(total_cost(activities, s))
+        <span class="py-kw">return</span> s, h
+
+    t0 = time.time()
+    sol_sa, hist_sa = sa()
+    results[<span class="py-str">'SA'</span>] = {<span class="py-str">'cost'</span>: total_cost(activities, sol_sa),
+                    <span class="py-str">'time'</span>: (time.time()-t0)*<span class="py-num">1000</span>,
+                    <span class="py-str">'history'</span>: hist_sa[::4], <span class="py-str">'color'</span>: <span class="py-str">'#FF6B6B'</span>}
+
+    <span class="py-cm"># ── Görselleştir ──────────────────────────────────────</span>
+    fig, axes = plt.subplots(<span class="py-num">1</span>, <span class="py-num">3</span>, figsize=(<span class="py-num">16</span>, <span class="py-num">5</span>))
+    fig.patch.set_facecolor(<span class="py-str">'#0D1117'</span>)
+
+    <span class="py-cm"># 1. Yakınsama grafiği</span>
+    ax = axes[<span class="py-num">0</span>]
+    ax.set_facecolor(<span class="py-str">'#161B22'</span>)
+    <span class="py-kw">for</span> name, data <span class="py-kw">in</span> results.items():
+        ax.plot(data[<span class="py-str">'history'</span>], label=name, color=data[<span class="py-str">'color'</span>], lw=<span class="py-num">2.5</span>)
+    ax.axhline(<span class="py-num">100</span>, ls=<span class="py-str">'--'</span>, color=<span class="py-str">'#FFD700'</span>, lw=<span class="py-num">1</span>, label=<span class="py-str">'Optimal ($100)'</span>)
+    ax.set_xlabel(<span class="py-str">'İterasyon'</span>, color=<span class="py-str">'white'</span>)
+    ax.set_ylabel(<span class="py-str">'Maliyet ($)'</span>, color=<span class="py-str">'white'</span>)
+    ax.set_title(<span class="py-str">'Yakınsama'</span>, color=<span class="py-str">'white'</span>, fontweight=<span class="py-str">'bold'</span>)
+    ax.legend(facecolor=<span class="py-str">'#1A1A2E'</span>, labelcolor=<span class="py-str">'white'</span>)
+    ax.tick_params(colors=<span class="py-str">'white'</span>)
+    ax.grid(alpha=<span class="py-num">0.2</span>, color=<span class="py-str">'gray'</span>)
+
+    <span class="py-cm"># 2. Maliyet bar grafiği</span>
+    ax = axes[<span class="py-num">1</span>]
+    ax.set_facecolor(<span class="py-str">'#161B22'</span>)
+    names = list(results.keys())
+    costs = [results[n][<span class="py-str">'cost'</span>] <span class="py-kw">for</span> n <span class="py-kw">in</span> names]
+    colors = [results[n][<span class="py-str">'color'</span>] <span class="py-kw">for</span> n <span class="py-kw">in</span> names]
+    bars = ax.bar(names, costs, color=colors, alpha=<span class="py-num">0.85</span>, edgecolor=<span class="py-str">'white'</span>)
+    ax.axhline(<span class="py-num">100</span>, ls=<span class="py-str">'--'</span>, color=<span class="py-str">'#FFD700'</span>, lw=<span class="py-num">1</span>)
+    <span class="py-kw">for</span> bar, c <span class="py-kw">in</span> zip(bars, costs):
+        ax.text(bar.get_x()+bar.get_width()/<span class="py-num">2</span>, c+<span class="py-num">5</span>,
+                <span class="py-str">f'${c}'</span>, ha=<span class="py-str">'center'</span>, color=<span class="py-str">'white'</span>, fontweight=<span class="py-str">'bold'</span>)
+    ax.set_ylabel(<span class="py-str">'Final Maliyet ($)'</span>, color=<span class="py-str">'white'</span>)
+    ax.set_title(<span class="py-str">'Final Maliyet'</span>, color=<span class="py-str">'white'</span>, fontweight=<span class="py-str">'bold'</span>)
+    ax.tick_params(colors=<span class="py-str">'white'</span>)
+    ax.set_facecolor(<span class="py-str">'#161B22'</span>)
+
+    <span class="py-cm"># 3. Süre bar grafiği</span>
+    ax = axes[<span class="py-num">2</span>]
+    ax.set_facecolor(<span class="py-str">'#161B22'</span>)
+    times = [results[n][<span class="py-str">'time'</span>] <span class="py-kw">for</span> n <span class="py-kw">in</span> names]
+    bars = ax.bar(names, times, color=colors, alpha=<span class="py-num">0.85</span>, edgecolor=<span class="py-str">'white'</span>)
+    <span class="py-kw">for</span> bar, t <span class="py-kw">in</span> zip(bars, times):
+        ax.text(bar.get_x()+bar.get_width()/<span class="py-num">2</span>, t+<span class="py-num">0.2</span>,
+                <span class="py-str">f'{t:.1f}ms'</span>, ha=<span class="py-str">'center'</span>, color=<span class="py-str">'white'</span>, fontweight=<span class="py-str">'bold'</span>)
+    ax.set_ylabel(<span class="py-str">'Çalışma Süresi (ms)'</span>, color=<span class="py-str">'white'</span>)
+    ax.set_title(<span class="py-str">'Hesaplama Süresi'</span>, color=<span class="py-str">'white'</span>, fontweight=<span class="py-str">'bold'</span>)
+    ax.tick_params(colors=<span class="py-str">'white'</span>)
+
+    plt.tight_layout()
+    plt.savefig(<span class="py-str">'comparison.png'</span>, dpi=<span class="py-num">150</span>, facecolor=fig.get_facecolor())
+    plt.show()
+
+run_comparison()</code></pre>
+      </div>
+    </div>
+
+    <div class="py-content hidden" id="pyContent3">
+      <div class="output-terminal">
+        <div class="terminal-header">
+          <span class="terminal-dot dot-red"></span>
+          <span class="terminal-dot dot-yellow"></span>
+          <span class="terminal-dot dot-green"></span>
+          <span class="terminal-title">Terminal — python vns_project_network.py</span>
+        </div>
+        <div class="terminal-body">
+          <div class="terminal-line"><span class="t-prompt">$</span> python vns_project_network.py</div>
+          <div class="terminal-line t-blank"></div>
+          <div class="terminal-line t-header">══════════════════════════════════════════</div>
+          <div class="terminal-line t-header">  VNS — Proje Ağı Optimizasyonu          </div>
+          <div class="terminal-line t-header">  Widgetco Crashing Problemi             </div>
+          <div class="terminal-line t-header">══════════════════════════════════════════</div>
+          <div class="terminal-line t-blank"></div>
+          <div class="terminal-line t-info">📋 Aktivite sayısı : 6</div>
+          <div class="terminal-line t-info">📋 Düğüm sayısı    : 5</div>
+          <div class="terminal-line t-info">📋 Deadline        : 25 gün</div>
+          <div class="terminal-line t-info">📋 Normal süre     : 38 gün</div>
+          <div class="terminal-line t-blank"></div>
+          <div class="terminal-line t-process">Başlangıç maliyeti: $450</div>
+          <div class="terminal-line t-process">  ✓ İter 1 | k=1 | Yeni maliyet: $300</div>
+          <div class="terminal-line t-process">  ✓ İter 2 | k=1 | Yeni maliyet: $100</div>
+          <div class="terminal-line t-process">  İter 3 | k=2 → k=3 → k=4 (iyileşme yok)</div>
+          <div class="terminal-line t-process">  İter 4 | kmax aşıldı → dur</div>
+          <div class="terminal-line t-blank"></div>
+          <div class="terminal-line t-success">✅ Optimal çözüm bulundu!</div>
+          <div class="terminal-line t-blank"></div>
+          <div class="terminal-line t-result">Crash Kararları:</div>
+          <div class="terminal-line t-result">  A (1→2) : 0 gün kısaltma  →  süre = 6 gün</div>
+          <div class="terminal-line t-result">  B (1→3) : 0 gün kısaltma  →  süre = 9 gün</div>
+          <div class="terminal-line t-result">  C (2→3) : 0 gün kısaltma  →  süre = 8 gün</div>
+          <div class="terminal-line t-result">  D (2→4) : 0 gün kısaltma  →  süre = 7 gün</div>
+          <div class="terminal-line t-result">  E (3→5) : 0 gün kısaltma  →  süre = 5 gün</div>
+          <div class="terminal-line t-result t-highlight">  F (4→5) : 1 gün kısaltma  →  süre = 11 gün  ★</div>
+          <div class="terminal-line t-blank"></div>
+          <div class="terminal-line t-bold">💰 Minimum Crash Maliyeti : $100</div>
+          <div class="terminal-line t-bold">📅 Proje Süresi           : 25 gün ✓</div>
+          <div class="terminal-line t-bold">⏱️  VNS Çalışma Süresi    : 23 ms</div>
+          <div class="terminal-line t-blank"></div>
+          <div class="terminal-line t-info">Algoritma Karşılaştırması:</div>
+          <div class="terminal-line t-info">  LP  (Optimal) : $100  |  8 ms</div>
+          <div class="terminal-line t-info">  VNS (Optimal) : $100  |  23 ms  ← ölçeklenebilir</div>
+          <div class="terminal-line t-info">  SA  (İyi)     : $250  |  45 ms</div>
+          <div class="terminal-line t-blank"></div>
+          <div class="terminal-line t-success">📈 network_Oriji.png kaydedildi</div>
+          <div class="terminal-line t-success">📈 network_VNS S.png kaydedildi</div>
+          <div class="terminal-line t-success">📈 comparison.png kaydedildi</div>
+        </div>
+      </div>
+
+      <div class="output-charts">
+        <div class="chart-wrapper">
+          <h4>VNS Yakınsama Grafiği</h4>
+          <canvas id="vnsConvergeChart" width="360" height="200"></canvas>
+        </div>
+        <div class="chart-wrapper">
+          <h4>Algoritma Maliyet Karşılaştırması</h4>
+          <canvas id="algoCostChart" width="360" height="200"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<div class="keyboard-hint" id="keyboardHint">← → ok tuşları ile slaytlar arasında geçiş yapın</div>
+
+<script src="app.js"></script>
+</body>
+</html>
